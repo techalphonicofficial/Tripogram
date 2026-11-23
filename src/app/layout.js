@@ -103,6 +103,10 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={`${poppins.variable}`}>
       <head>
+        <meta
+          name="google-site-verification"
+          content="yUkU1p85sicyWJYD5tnM26d1Bj1JONhT0gzy3Rnwc0o"
+        />
         <script
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-WRGSRX8P"
