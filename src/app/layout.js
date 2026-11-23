@@ -102,7 +102,21 @@ export const metadata = {
 export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={`${poppins.variable}`}>
-      <head />
+      <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-WRGSRX8P"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+      </head>
       <body>
         <Header />
         {children}
