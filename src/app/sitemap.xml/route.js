@@ -3,15 +3,26 @@ export const revalidate = 0;
 export const fetchCache = "force-no-store";
 
 import { API_KEY, API_URL } from "@/services/config";
+import { canonicalUrl } from "@/utils/siteUrl";
 
-function joinUrl(baseUrl, path = "") {
-  const cleanBaseUrl = baseUrl.replace(/\/+$/, "");
-  const cleanPath = path.replace(/^\/+/, "");
-  return cleanPath ? `${cleanBaseUrl}/${cleanPath}` : cleanBaseUrl;
+const DISALLOWED_PATHS = [
+  "terms-and-conditions",
+  "admin",
+  "login",
+  "dashboard",
+  "checkout",
+  "cart",
+];
+
+function isAllowedSitemapPath(path = "") {
+  const normalized = String(path || "").replace(/^\/+|\/+$/g, "").toLowerCase();
+  if (!normalized) return true;
+  return !DISALLOWED_PATHS.some(
+    (blocked) => normalized === blocked || normalized.startsWith(`${blocked}/`)
+  );
 }
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.tripogramclub.com";
   const apiHeaders = {
     "Content-Type": "application/json",
     ...(API_KEY ? { "x-api-key": API_KEY } : {}),
@@ -20,10 +31,16 @@ export async function GET() {
 
   // Static pages
   const staticUrls = [
-    { url: joinUrl(baseUrl), lastmod: today, changefreq: "weekly", priority: "1.0" },
-    { url: joinUrl(baseUrl, "about"), lastmod: today, changefreq: "weekly", priority: "0.8" },
-    { url: joinUrl(baseUrl, "contact"), lastmod: today, changefreq: "weekly", priority: "0.8" },
-    { url: joinUrl(baseUrl, "blog"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl(), lastmod: today, changefreq: "weekly", priority: "1.0" },
+    { url: canonicalUrl("about"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("contact"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("blog"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("offers"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("careers"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("trips/upcoming-trips/all"), lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { url: canonicalUrl("privacy-policy"), lastmod: today, changefreq: "weekly", priority: "0.6" },
+    { url: canonicalUrl("cancellation-policy"), lastmod: today, changefreq: "weekly", priority: "0.6" },
+    { url: canonicalUrl("feedback"), lastmod: today, changefreq: "weekly", priority: "0.6" },
   ];
 
   try {
@@ -43,13 +60,15 @@ export async function GET() {
     let sitemapUrls = [];
     if (sitemapRes.status === "fulfilled" && sitemapRes.value.ok) {
       const data = await sitemapRes.value.json();
-      sitemapUrls = data.map((page) => ({
-        key: page.url,
-        url: joinUrl(baseUrl, page.url),
-        lastmod: page.lastmod ? page.lastmod.split("T")[0] : today,
-        changefreq: page.changefreq || "weekly",
-        priority: page.priority || "0.8",
-      }));
+      sitemapUrls = data
+        .filter((page) => isAllowedSitemapPath(page.url))
+        .map((page) => ({
+          key: String(page.url || "").replace(/^\/+|\/+$/g, ""),
+          url: canonicalUrl(page.url),
+          lastmod: page.lastmod ? page.lastmod.split("T")[0] : today,
+          changefreq: page.changefreq || "weekly",
+          priority: page.priority || "0.8",
+        }));
     }
 
     // --- /packages API — direct package list (ensures nothing is missed) ---
@@ -57,10 +76,10 @@ export async function GET() {
     if (packagesRes.status === "fulfilled" && packagesRes.value.ok) {
       const packages = await packagesRes.value.json();
       packageUrls = packages
-        .filter((pkg) => pkg.slug)
+        .filter((pkg) => pkg.slug && isAllowedSitemapPath(pkg.slug))
         .map((pkg) => ({
           key: pkg.slug,
-          url: joinUrl(baseUrl, pkg.slug),
+          url: canonicalUrl(pkg.slug),
           lastmod: pkg.updated_at
             ? pkg.updated_at.split("T")[0]
             : pkg.created_at

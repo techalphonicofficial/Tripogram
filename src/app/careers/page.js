@@ -4,16 +4,17 @@ import CareerStats from "@/components/Careers/CareerStats";
 import WhyJoinUs from "@/components/Careers/WhyJoinUs";
 import OpenPositions from "@/components/Careers/OpenPositions";
 import CareerFaqs from "@/components/Careers/CareerFaqs";
+import { canonicalUrl } from "@/utils/siteUrl";
 
 export const metadata = {
   title: "Careers at Tripogram | Explore Opportunities With Us",
   description: "Join Tripogram and build meaningful travel experiences. Explore career opportunities across sales, operations, marketing, HR and more.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/careers`,
+    canonical: canonicalUrl("careers"),
   },
   openGraph: {
     type: "website",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL}/careers`,
+    url: canonicalUrl("careers"),
     title: "Careers at Tripogram | Explore Opportunities With Us",
     description: "Join Tripogram and build meaningful travel experiences. Explore career opportunities across sales, operations, marketing, HR and more.",
   },

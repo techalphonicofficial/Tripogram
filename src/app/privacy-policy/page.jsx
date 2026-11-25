@@ -1,4 +1,5 @@
 import { getPagewithSection } from '@/services/pageSection';
+import { canonicalUrl } from '@/utils/siteUrl';
 import Link from 'next/link'
 import React from 'react'
 
@@ -12,11 +13,11 @@ export async function generateMetadata({ params }) {
     description: mainpage.meta_description,
     keywords: mainpage.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/privacy-policy`,
+      canonical: canonicalUrl("privacy-policy"),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      url: canonicalUrl("privacy-policy"),
       title: mainpage.meta_title,
       description: mainpage.meta_description,
       keywords: mainpage.meta_description,

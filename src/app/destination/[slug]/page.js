@@ -3,6 +3,7 @@ import Faq from "@/components/TripDetail/Faq";
 import TripContent from "@/components/Trips/TripContent";
 import { getFaqSchema, getPageFaqs } from "@/data/pageFaqData";
 import { getHomeDestination, singleDestination } from "@/services/destinationApi";
+import { canonicalUrl } from "@/utils/siteUrl";
 import Link from "next/link";
 // import TripContent from "@/components/TripContent"; // import client component
 
@@ -37,11 +38,11 @@ export async function generateMetadata({ params }) {
     keywords: trips.trip.meta_keywords,
     // meta_schema is rendered as JSON-LD in the page body below.
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/destination/${slug}`,
+      canonical: canonicalUrl(`destination/${slug}`),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/destination/${slug}`,
+      url: canonicalUrl(`destination/${slug}`),
       title: trips.trip.meta_title,
       description: trips.trip.meta_description,
       images: [{ url: trips.trip.image }],

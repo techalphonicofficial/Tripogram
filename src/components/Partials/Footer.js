@@ -72,30 +72,38 @@ function getBackendFooterContact(footer) {
   };
 }
 
-export default function Footer() {
+export default function Footer({ initialFooter = null, initialTripsWithcount = [] }) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
-  const [footer, setFooter] = useState(null);
-  const [tripsWithcount, setTripsWithcount] = useState([]);
+  const [footer, setFooter] = useState(initialFooter);
+  const [tripsWithcount, setTripsWithcount] = useState(initialTripsWithcount);
   const backendFooterContact = getBackendFooterContact(footer);
 
   useEffect(() => {
     let isMounted = true;
+    const needsFooter = !initialFooter;
+    const needsTrips = !Array.isArray(initialTripsWithcount) || initialTripsWithcount.length === 0;
+
+    if (!needsFooter && !needsTrips) {
+      return () => {
+        isMounted = false;
+      };
+    }
 
     Promise.allSettled([
-      getPagewithSection(6, "footer"),
-      tripsWithPackagecount(),
+      needsFooter ? getPagewithSection(6, "footer") : Promise.resolve(initialFooter),
+      needsTrips ? tripsWithPackagecount() : Promise.resolve(initialTripsWithcount),
     ]).then(([footerResult, tripsResult]) => {
       if (!isMounted) return;
 
-      if (footerResult.status === "fulfilled") {
+      if (needsFooter && footerResult.status === "fulfilled" && footerResult.value) {
         setFooter(footerResult.value);
       }
 
-      if (tripsResult.status === "fulfilled") {
+      if (needsTrips && tripsResult.status === "fulfilled" && Array.isArray(tripsResult.value)) {
         setTripsWithcount(tripsResult.value || []);
       }
     });
@@ -103,7 +111,7 @@ export default function Footer() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialFooter, initialTripsWithcount]);
   const copyrightText = `Copyright © ${new Date().getFullYear()} ${footerContact.companyName}. All Rights Reserved.`;
   // console.log("footer", footer)
 

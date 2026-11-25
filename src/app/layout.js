@@ -12,8 +12,11 @@ config.autoAddCss = false;
 import Header from "@/components/Partials/Header";
 import Footer from "@/components/Partials/Footer";
 import LeadPopup from "@/components/HelpingCompnents/LeadPopup";
+import { getPagewithSection } from "@/services/pageSection";
+import { tripsWithPackagecount } from "@/services/tripsApi";
+import { SITE_URL, canonicalUrl } from "@/utils/siteUrl";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.tripogramclub.com";
+const siteUrl = SITE_URL;
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -36,8 +39,9 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Tripogram",
-  description: "Tripogram",
+  title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+  description:
+    "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
   authors: [{ name: "Tripogram" }],
   keywords: [
     "Travel",
@@ -50,9 +54,10 @@ export const metadata = {
 
   // 🔹 Open Graph (Facebook, LinkedIn, WhatsApp, etc.)
   openGraph: {
-    title: "Tripogram",
-    description: "Book your tours and travel experiences with Tripogram.",
-    url: siteUrl,
+    title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+    description:
+      "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+    url: canonicalUrl(),
     siteName: "Tripogram",
     images: [
       {
@@ -69,8 +74,9 @@ export const metadata = {
   // 🔹 Twitter Card
   twitter: {
     card: "summary_large_image",
-    title: "Tripogram",
-    description: "Plan your dream vacation with Tripogram, your trusted travel partner.",
+    title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+    description:
+      "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
     creator: "@yourtwitterhandle",
     images: ["/tripogramLogo.png"],
   },
@@ -100,6 +106,18 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
+  const [page6Res, tripsRes] = await Promise.allSettled([
+    getPagewithSection(6),
+    tripsWithPackagecount(),
+  ]);
+  const layoutPage6 = page6Res.status === "fulfilled" ? page6Res.value : null;
+  const layoutFooter =
+    layoutPage6?.sections?.find((s) => s.section_key === "footer") || null;
+  const layoutTrips =
+    tripsRes.status === "fulfilled" && Array.isArray(tripsRes.value)
+      ? tripsRes.value
+      : [];
+
   return (
     <html lang="en" className={`${poppins.variable}`}>
       <head>
@@ -122,9 +140,9 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
-        <Header />
+        <Header mainpage={layoutPage6} tripsWithcount={layoutTrips} />
         {children}
-        <Footer />
+        <Footer initialFooter={layoutFooter} initialTripsWithcount={layoutTrips} />
         <LeadPopup />
       </body>
     </html>

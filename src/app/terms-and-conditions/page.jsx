@@ -1,4 +1,5 @@
 import { getPagewithSection } from '@/services/pageSection';
+import { canonicalUrl } from '@/utils/siteUrl';
 import Link from 'next/link'
 import React from 'react'
 // const mainpage = await getPagewithSection(7);
@@ -11,11 +12,11 @@ export async function generateMetadata({ params }) {
     description: mainpage.meta_description,
     keywords: mainpage.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/terms-and-conditions`,
+      canonical: canonicalUrl("terms-and-conditions"),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      url: canonicalUrl("terms-and-conditions"),
       title: mainpage.meta_title,
       description: mainpage.meta_description,
       keywords: mainpage.meta_description,

@@ -40,6 +40,16 @@ const nextConfig = {
     unoptimized: true,
     remotePatterns,
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "tripogramclub.com" }],
+        destination: "https://www.tripogramclub.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

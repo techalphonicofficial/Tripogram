@@ -2,6 +2,7 @@ import SingleBlog from "@/components/Blog/SingleBlog";
 import Link from "next/link";
 import { getBlogs } from "@/services/blogApi";
 import { getPagewithSection } from "@/services/pageSection";
+import { canonicalUrl } from "@/utils/siteUrl";
 
 
 // const mainpage = await getPagewithSection(2);
@@ -13,11 +14,11 @@ export async function generateMetadata() {
     description: mainpage.meta_description,
     keywords: mainpage.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/blog`,
+      canonical: canonicalUrl("blog"),
     },
     openGraph: {
       type: "article",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/blog`,
+      url: canonicalUrl("blog"),
       title: mainpage.meta_title,
       description: mainpage.meta_description,
       keywords: mainpage.meta_description,

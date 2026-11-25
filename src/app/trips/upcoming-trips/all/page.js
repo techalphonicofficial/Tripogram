@@ -5,6 +5,7 @@ import UpcomingTripSection from "@/components/UpcomingTripSection/UpcomingTripSe
 import { getPagewithSection } from "@/services/pageSection";
 import { tripsWithPackagecount } from "@/services/tripsApi";
 import UpcomingTripMain from "@/components/UpcomingTripSection/UpcomingTripMain";
+import { canonicalUrl } from "@/utils/siteUrl";
 
 
 
@@ -33,11 +34,11 @@ export async function generateMetadata() {
     description: data.meta_description,
     keywords: data.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/trips/upcoming-trips/all`,
+      canonical: canonicalUrl("trips/upcoming-trips/all"),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/trips/upcoming-trips/all`,
+      url: canonicalUrl("trips/upcoming-trips/all"),
       title: data.meta_title,
       description: data.meta_description,
       keywords: data.meta_description,

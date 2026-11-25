@@ -1,4 +1,5 @@
 import { allPackage, razorpay, singlePackage, trendingPackage } from "@/services/packageApi";
+import { canonicalUrl } from "@/utils/siteUrl";
 import BookingPageClient from "./BookingPageClient";
 
 export const dynamic = "force-dynamic";
@@ -52,11 +53,11 @@ export async function generateMetadata({ params }) {
     description: single_package.meta_description,
     keywords: single_package.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      canonical: canonicalUrl(`booking/${slug}`),
     },
     openGraph: {
       type: "article",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      url: canonicalUrl(`booking/${slug}`),
       title: single_package.meta_title,
       description: single_package.meta_description,
       images: [

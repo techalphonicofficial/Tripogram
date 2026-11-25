@@ -27,19 +27,21 @@ export default function HeaderClient({
 
   useEffect(() => {
     let isMounted = true;
+    const needsMainpage = !initialMainpage;
+    const needsTrips = !Array.isArray(initialTripsWithcount) || initialTripsWithcount.length === 0;
 
     Promise.allSettled([
-      getPagewithSection(6),
-      tripsWithPackagecount(),
+      needsMainpage ? getPagewithSection(6) : Promise.resolve(initialMainpage),
+      needsTrips ? tripsWithPackagecount() : Promise.resolve(initialTripsWithcount),
       getOffersHero(),
     ]).then(([mainResult, tripsResult, offersHeroResult]) => {
       if (!isMounted) return;
 
-      if (mainResult.status === "fulfilled" && mainResult.value) {
+      if (needsMainpage && mainResult.status === "fulfilled" && mainResult.value) {
         setMainpage(mainResult.value);
       }
 
-      if (tripsResult.status === "fulfilled" && Array.isArray(tripsResult.value)) {
+      if (needsTrips && tripsResult.status === "fulfilled" && Array.isArray(tripsResult.value)) {
         setTripsWithcount(tripsResult.value);
       }
 
@@ -51,7 +53,7 @@ export default function HeaderClient({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialMainpage, initialTripsWithcount]);
 
   useEffect(() => {
     const handleScroll = () => {

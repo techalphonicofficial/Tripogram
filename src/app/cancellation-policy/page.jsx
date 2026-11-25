@@ -1,4 +1,5 @@
 import { getPagewithSection } from "@/services/pageSection";
+import { canonicalUrl } from "@/utils/siteUrl";
 import Link from "next/link";
 import React from "react";
 
@@ -13,11 +14,11 @@ export async function generateMetadata() {
       "Review the Tripogram cancellation policy before booking your trip.",
     keywords: mainpage?.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/cancellation-policy`,
+      canonical: canonicalUrl("cancellation-policy"),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/cancellation-policy`,
+      url: canonicalUrl("cancellation-policy"),
       title: mainpage?.meta_title || "Cancellation Policy | Tripogram",
       description:
         mainpage?.meta_description ||

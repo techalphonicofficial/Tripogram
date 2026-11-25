@@ -23,6 +23,7 @@ import TripInfo from "@/components/TripDetail/TripInfo";
 import HorizontalBookingBar from "@/components/TripDetail/HorizontalBookingBar";
 import { allPackage, packageRedirection, singlePackage, trendingPackage } from "@/services/packageApi";
 import { singleTrips } from "@/services/tripsApi";
+import { canonicalUrl } from "@/utils/siteUrl";
 import { notFound } from "next/navigation";
 import { permanentRedirect } from "next/navigation";
 import { cache } from "react";
@@ -86,11 +87,11 @@ export async function generateMetadata({ params }) {
     description: single_package.meta_description,
     keywords: single_package.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      canonical: canonicalUrl(slug),
     },
     openGraph: {
       type: "article",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/${slug}`,
+      url: canonicalUrl(slug),
       title: single_package.meta_title,
       description: single_package.meta_description,
       images: [{ url: single_package.banner }],

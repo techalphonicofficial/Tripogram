@@ -151,6 +151,7 @@ import ContactUsForm from "@/components/Contact/ContactUsForm";
 import Link from "next/link";
 import { getPagewithSection } from "@/services/pageSection";
 import { companyInfo } from "@/constants/companyInfo";
+import { canonicalUrl } from "@/utils/siteUrl";
 
 export async function generateMetadata({ params }) {
   try {
@@ -160,12 +161,12 @@ export async function generateMetadata({ params }) {
       title: mainpage?.meta_title || "Contact Us",
       description: mainpage?.meta_description || "Contact Tripogram",
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SITE_URL || companyInfo.websiteHref}/contact`,
+        canonical: canonicalUrl("contact"),
       },
       keywords: mainpage?.meta_description || "",
       openGraph: {
         type: "website",
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || companyInfo.websiteHref}/contact`,
+        url: canonicalUrl("contact"),
         title: mainpage?.meta_title || "Contact Us",
         description: mainpage?.meta_description || "Contact Tripogram",
         keywords: mainpage?.meta_description || "",

@@ -9,14 +9,90 @@ import WhyUs from "@/components/WhyChooseUs/WhyUs";
 import PartnershipSection from "@/components/PartnershipSection/PartnershipSection";
 import AdvertisementSectionCard from "@/components/AdvertisementSection/AdvertisementSectionCard";
 import { getPagewithSection } from "@/services/pageSection";
+import { canonicalUrl } from "@/utils/siteUrl";
 
 
 
 
 import { cache } from "react";
 
+const OLD_HOME_META_TITLE = "Tripogram Club | Group Tours & Weekend Trips from Delhi";
+const OLD_HOME_META_DESCRIPTION =
+  "Explore group tour packages from Delhi with Tripogram Club. Book Himalayan treks, weekend getaways, Char Dham Yatra and custom holidays across India today.";
+
+const HOME_META_TITLE = "Weekend Trips & Group Tours from Delhi | Tripogram Club";
+const HOME_META_DESCRIPTION =
+  "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!";
+const HOME_CANONICAL = canonicalUrl();
+
+const HOME_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TravelAgency",
+      "@id": "https://tripogramclub.com/#travelagency",
+      name: "Tripogram Club",
+      legalName: "Tripogram Club OPC Pvt Ltd",
+      url: "https://tripogramclub.com/",
+      description:
+        "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+      telephone: "+918287876816",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "2-A Kundan Mansion, Asaf Ali Rd",
+        addressLocality: "New Delhi",
+        addressRegion: "Delhi",
+        postalCode: "110002",
+        addressCountry: "IN",
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "India",
+      },
+      knowsAbout: [
+        "Group Tour Packages",
+        "Weekend Trips",
+        "Domestic Tour Packages",
+        "Trekking Adventures",
+        "Backpacking Trips",
+        "Customized Holiday Packages",
+        "Adventure Travel",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tripogramclub.com/#website",
+      url: "https://tripogramclub.com/",
+      name: "Tripogram Club",
+      publisher: {
+        "@id": "https://tripogramclub.com/#travelagency",
+      },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://tripogramclub.com/#webpage",
+      url: "https://tripogramclub.com/",
+      name: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+      isPartOf: {
+        "@id": "https://tripogramclub.com/#website",
+      },
+      about: {
+        "@id": "https://tripogramclub.com/#travelagency",
+      },
+      publisher: {
+        "@id": "https://tripogramclub.com/#travelagency",
+      },
+      inLanguage: "en-IN",
+    },
+  ],
+};
+
 function isCurrentBrandSchema(schema) {
-  return !/tripogram|tripogramclub/i.test(schema?.schema || "");
+  const raw = schema?.schema || "";
+  if (/enlive|enlivetrips/i.test(raw)) return false;
+  if (raw.includes("https://tripogramclub.com/#travelagency")) return false;
+  return true;
 }
 
 const getHomeData = cache(async () => {
@@ -31,34 +107,35 @@ const getHomeData = cache(async () => {
 
 export async function generateMetadata() {
   const { data } = await getHomeData();
-  // console.log("gome scheama", data)
 
-  if (!data) {
-    return {
-      title: "Tripogram",
-      description: "Content temporarily unavailable – please try again later",
-    };
-  }
+  const metaTitle =
+    data?.meta_title && data.meta_title.trim() !== OLD_HOME_META_TITLE
+      ? data.meta_title.trim()
+      : HOME_META_TITLE;
+
+  const metaDescription =
+    data?.meta_description && data.meta_description.trim() !== OLD_HOME_META_DESCRIPTION
+      ? data.meta_description.trim()
+      : HOME_META_DESCRIPTION;
 
   return {
-    title: data.meta_title,
-    description: data.meta_description,
-    keywords: data.meta_description,
+    title: metaTitle,
+    description: metaDescription,
+    keywords: data?.meta_keywords || metaDescription,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}`,
+      canonical: HOME_CANONICAL,
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}`,
-      title: data.meta_title,
-      description: data.meta_description,
-      keywords: data.meta_description,
+      url: HOME_CANONICAL,
+      title: metaTitle,
+      description: metaDescription,
+      siteName: "Tripogram Club",
     },
     twitter: {
       card: "summary_large_image",
-      title: data.meta_title,
-      description: data.meta_description,
-      // images: [...]
+      title: metaTitle,
+      description: metaDescription,
     },
   };
 }
@@ -68,6 +145,11 @@ export default async function Home() {
   // console.log("data", data);
   return (
     <>
+      <script
+        id="home-schema-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_SCHEMA) }}
+      />
       {data?.addon_schemas?.filter(isCurrentBrandSchema).map((schema) => (
         <script
           key={schema.id}

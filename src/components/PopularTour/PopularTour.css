@@ -1,4 +1,6 @@
-.tour-area .box-title a {
+.tour-box .box-title,
+.tour-area .box-title a,
+.tour-box .box-title a {
     /* color: #ffffff; */
     color: var(--theme-color);
     font-weight: 700;

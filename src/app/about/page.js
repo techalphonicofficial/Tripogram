@@ -1,11 +1,12 @@
 import { getPagewithSection } from "@/services/pageSection";
+import { canonicalUrl } from "@/utils/siteUrl";
 import Image from "next/image";
 import Link from "next/link";
 
 
 
 function isCurrentBrandSchema(schema) {
-  return !/tripogram|tripogramclub/i.test(schema?.schema || "");
+  return !/enlive|enlivetrips/i.test(schema?.schema || "");
 }
 
 async function getAboutData() {
@@ -33,11 +34,11 @@ export async function generateMetadata() {
     description: data.meta_description,
     keywords: data.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/about`,
+      canonical: canonicalUrl("about"),
     },
     openGraph: {
       type: "website",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/about`,  // ← Fix: /about, not /blog/${slug}
+      url: canonicalUrl("about"),
       title: data.meta_title,
       description: data.meta_description,
       keywords: data.meta_description,

@@ -8,6 +8,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { getSingleBlog } from "@/services/blogApi";
 import { getBlogs } from "@/services/blogApi";
+import { SITE_URL, canonicalUrl } from "@/utils/siteUrl";
 import { notFound } from "next/navigation";
 import Faq from "@/components/TripDetail/Faq";
 
@@ -59,11 +60,11 @@ export async function generateMetadata({ params }) {
     description: blog.blog.meta_description,
     keywords: blog.blog.meta_description,
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${slug}`,
+      canonical: canonicalUrl(`blog/${slug}`),
     },
     openGraph: {
       type: "article",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${slug}`,
+      url: canonicalUrl(`blog/${slug}`),
       title: blog.blog.meta_title,
       description: blog.blog.meta_description,
       keywords: blog.blog.meta_description,
@@ -81,7 +82,7 @@ export default async function PageDetail({ params }) {
   const { slug } = await params;
   if (slug === staticExportPlaceholderSlug) return notFound();
 
-  const pathname = `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${slug}`;
+  const pathname = canonicalUrl(`blog/${slug}`);
   const blog = await getblog(slug);
 
   // console.log("blog data", blog);
@@ -105,14 +106,14 @@ export default async function PageDetail({ params }) {
       name: "Tripogram",
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_SITE_URL}/assets/images/logo.png`,
+        url: `${SITE_URL}/tripogramLogo.png`,
       },
     },
     datePublished: blog.blog.created_at,
     dateModified: blog.blog.updated_at || blog.blog.created_at,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${slug}`,
+      "@id": canonicalUrl(`blog/${slug}`),
     },
   };
   return (
