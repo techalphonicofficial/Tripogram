@@ -109,9 +109,9 @@ export default function HeaderClient({
         <div className="sticky-wrapper">
           <div className="menu-area">
             <div className="container th-container">
-              <div className="row align-items-center position-relative">
-                {/* Logo - Left Aligned with custom margin on Desktop */}
-                <div className="col-auto logo-custom-margin">
+              <div className="d-flex align-items-center justify-content-between header-main-row position-relative">
+                {/* Logo - Left Aligned with balanced desktop spacing */}
+                <div className="logo-custom-margin flex-shrink-0">
                   <Link href="/">
                     {logo && (
                       <Image
@@ -120,15 +120,15 @@ export default function HeaderClient({
                         width={135}
                         height={60}
                         priority
-                        style={{ objectFit: "contain", margin: "8px" }}
+                        style={{ objectFit: "contain", margin: "8px 0" }}
                       />
                     )}
                   </Link>
                 </div>
 
-                {/* Absolute Centered Navigation for Desktop (Shifted slightly left per user request) */}
-                <div className="d-none d-xl-flex justify-content-center position-absolute" style={{ left: '48%', transform: 'translateX(-50%)', width: 'auto' }}>
-                  <nav className="main-menu">
+                {/* Responsive Flex Navigation for Desktop (equal spacing on left of logo, between logo & nav, and right) */}
+                <div className="d-none d-xl-flex align-items-center justify-content-center min-w-0 header-nav-wrap">
+                  <nav className="main-menu header-desktop-nav">
                     <ul className="grid-nav-list m-0 p-0">
                       {menuTrips.map((item, i) => (
                         <li key={i}>
@@ -187,7 +187,7 @@ export default function HeaderClient({
                 </div>
 
                 {/* Mobile Menu Toggle - Right aligned */}
-                <div className="col-auto d-xl-none ms-auto">
+                <div className="d-xl-none ms-auto flex-shrink-0">
                   <button
                     className="th-menu-toggle"
                     onClick={() => setMenuOpen(true)}

@@ -11,6 +11,37 @@ export async function getMostPopularContent() {
   }
 }
 
+async function fetchAllPackagesAcrossPages(byCategory = "") {
+  const PAGE_LIMIT = 100;
+  const MAX_PAGES = 50;
+  const allItems = [];
+  const seenKeys = new Set();
+
+  for (let currentPage = 1; currentPage <= MAX_PAGES; currentPage++) {
+    const query =
+      byCategory && byCategory !== "all"
+        ? `/packages?trip=${encodeURIComponent(byCategory)}&page=${currentPage}&limit=${PAGE_LIMIT}`
+        : `/packages?page=${currentPage}&limit=${PAGE_LIMIT}`;
+
+    const res = await api.get(query);
+    const batch = Array.isArray(res.data) ? res.data : res.data?.data || [];
+    if (!Array.isArray(batch) || batch.length === 0) break;
+
+    let added = 0;
+    for (const item of batch) {
+      const key = item?.slug || item?.id;
+      if (key != null && seenKeys.has(key)) continue;
+      if (key != null) seenKeys.add(key);
+      allItems.push(item);
+      added++;
+    }
+
+    if (batch.length < PAGE_LIMIT || added === 0) break;
+  }
+
+  return allItems;
+}
+
 export async function trendingPackage(season) {
   try {
     const url = season
@@ -20,12 +51,12 @@ export async function trendingPackage(season) {
     if (Array.isArray(res.data) && res.data.length > 0) {
       return res.data;
     }
-    const allRes = await api.get("/packages");
+    const allRes = await api.get("/packages?limit=100");
     return Array.isArray(allRes.data) ? allRes.data : (allRes.data?.data || []);
   } catch (error) {
     console.log("Failed to fetch trending packages:", error.response?.data?.message || error.message);
     try {
-      const allRes = await api.get("/packages");
+      const allRes = await api.get("/packages?limit=100");
       return Array.isArray(allRes.data) ? allRes.data : (allRes.data?.data || []);
     } catch (e) {
       return [];
@@ -35,12 +66,17 @@ export async function trendingPackage(season) {
 
 export async function allPackage(byCategory, page) {
   try {
-    let url = "/packages";
-    if (byCategory && byCategory !== "all") {
-      url = `/packages?trip=${byCategory}&page=${page}&limit=12`;
+    if (page !== undefined && page !== null) {
+      const pageNum = Number(page) || 1;
+      const url =
+        byCategory && byCategory !== "all"
+          ? `/packages?trip=${encodeURIComponent(byCategory)}&page=${pageNum}&limit=12`
+          : `/packages?page=${pageNum}&limit=12`;
+      const res = await api.get(url);
+      return Array.isArray(res.data) ? res.data : (res.data?.data || []);
     }
-    const res = await api.get(url);
-    return Array.isArray(res.data) ? res.data : (res.data?.data || []);
+
+    return await fetchAllPackagesAcrossPages(byCategory);
   } catch (error) {
     console.log("Failed to fetch all packages:", error.response?.data?.message || error.message);
     return [];

@@ -15,20 +15,26 @@ import {
 } from "@fortawesome/free-regular-svg-icons";
 import Link from "next/link";
 import Image from "next/image";
-import { filterUpcomingDates } from "@/functions/dateFunction";
+import { filterUpcomingDates, parseBatchDate } from "@/functions/dateFunction";
 import "./PopularTour.css";
 
 export default function TourCard({ data, onRequestCallback }) {
-  const packageDates = filterUpcomingDates(Array.isArray(data.package_dates) ? data.package_dates : []);
+  const rawDates =
+    data.package_dates || data.packageDates || data.dates || data.batches || [];
+  const packageDates = filterUpcomingDates(Array.isArray(rawDates) ? rawDates : []);
   const dates =
     packageDates
       .slice(0, 3)
-      .map((d) =>
-        new Date(d.start_date).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "short",
-        })
-      )
+      .map((d) => {
+        const parsed = parseBatchDate(d);
+        return parsed
+          ? parsed.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+            })
+          : "";
+      })
+      .filter(Boolean)
       .join(", ") + (packageDates.length > 3 ? ", ..." : "");
 
 

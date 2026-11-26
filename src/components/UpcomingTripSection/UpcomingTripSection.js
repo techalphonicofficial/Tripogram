@@ -1,6 +1,6 @@
 "use client";
 import { allPackage } from "@/services/packageApi";
-import { filterUpcomingDates } from "@/functions/dateFunction";
+import { filterUpcomingDates, parseBatchDate } from "@/functions/dateFunction";
 import TourCard from "../PopularTour/TourCard";
 import DateMonthSlider from "@/components/HelpingCompnents/DateMonthSlider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -146,8 +146,8 @@ export default function UpcomingTripSection({ byCategory, searchQuery = "" }) {
     const monthSet = new Set();
     packages.forEach((pkg) => {
       pkg.package_dates.forEach((d) => {
-        const date = new Date(d.start_date);
-        if (isNaN(date)) return;
+        const date = parseBatchDate(d);
+        if (!date) return;
         const label =
           date.toLocaleString("en-US", { month: "short" }) +
           "-" +
@@ -175,8 +175,8 @@ export default function UpcomingTripSection({ byCategory, searchQuery = "" }) {
       .filter((it) => {
         if (!selectedMonth) return true;
         return it.package_dates.some((d) => {
-          const date = new Date(d.start_date);
-          if (isNaN(date)) return false;
+          const date = parseBatchDate(d);
+          if (!date) return false;
           const label =
             date.toLocaleString("en-US", { month: "short" }) +
             "-" +
@@ -187,8 +187,8 @@ export default function UpcomingTripSection({ byCategory, searchQuery = "" }) {
       .map((it) => {
         if (!selectedMonth) return it;
         const filteredDates = it.package_dates.filter((d) => {
-          const date = new Date(d.start_date);
-          if (isNaN(date)) return false;
+          const date = parseBatchDate(d);
+          if (!date) return false;
           const label =
             date.toLocaleString("en-US", { month: "short" }) +
             "-" +

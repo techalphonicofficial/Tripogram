@@ -38451,11 +38451,20 @@ input:focus {
 }
 
 /* Grouped Navbar spacing override */
+.header-main-row {
+  width: 100%;
+}
+
+.header-desktop-nav {
+  max-width: 100%;
+}
+
 .grid-nav-list {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 40px !important;
+  flex-wrap: nowrap;
+  gap: 20px !important;
 }
 
 .grid-nav-list>li {
@@ -38463,11 +38472,45 @@ input:focus {
   justify-content: center;
   align-items: center;
   margin: 0 !important;
+  flex-shrink: 0;
 }
 
 @media (min-width: 1200px) {
+  .header-main-row {
+    justify-content: space-evenly !important;
+    gap: 16px;
+  }
+
   .logo-custom-margin {
-    margin-left: 100px !important;
+    margin-left: 0 !important;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .logo-custom-margin img {
+    width: 120px !important;
+    height: auto !important;
+  }
+
+  .grid-nav-list {
+    gap: 18px !important;
+  }
+
+  .header-desktop-nav > ul > li > a,
+  .header-desktop-nav > ul > li > span {
+    font-size: 14px !important;
+  }
+}
+
+@media (min-width: 1400px) {
+  .grid-nav-list {
+    gap: 28px !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .grid-nav-list {
+    gap: 38px !important;
   }
 }
 

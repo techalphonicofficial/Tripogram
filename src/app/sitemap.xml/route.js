@@ -44,16 +44,42 @@ export async function GET() {
   ];
 
   try {
+    const fetchAllSitemapPackages = async () => {
+      const PAGE_LIMIT = 100;
+      const MAX_PAGES = 50;
+      const allPackages = [];
+      const seenSlugs = new Set();
+
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const res = await fetch(`${API_URL}/packages?page=${page}&limit=${PAGE_LIMIT}`, {
+          headers: apiHeaders,
+          cache: "no-store",
+        });
+        if (!res.ok) break;
+        const raw = await res.json();
+        const batch = Array.isArray(raw) ? raw : raw?.data || [];
+        if (!Array.isArray(batch) || batch.length === 0) break;
+
+        let added = 0;
+        for (const pkg of batch) {
+          if (pkg?.slug && !seenSlugs.has(pkg.slug)) {
+            seenSlugs.add(pkg.slug);
+            allPackages.push(pkg);
+            added++;
+          }
+        }
+        if (batch.length < PAGE_LIMIT || added === 0) break;
+      }
+      return allPackages;
+    };
+
     // Fetch both APIs in parallel
     const [sitemapRes, packagesRes] = await Promise.allSettled([
       fetch(`${API_URL}/sitemap-xml`, {
         headers: apiHeaders,
         cache: "no-store"
       }),
-      fetch(`${API_URL}/packages`, {
-        headers: apiHeaders,
-        cache: "no-store"
-      }),
+      fetchAllSitemapPackages(),
     ]);
 
     // --- sitemap-xml API (blogs, destinations, trip categories, packages) ---
@@ -71,10 +97,10 @@ export async function GET() {
         }));
     }
 
-    // --- /packages API — direct package list (ensures nothing is missed) ---
+    // --- /packages API — direct paginated package list (ensures nothing is missed) ---
     let packageUrls = [];
-    if (packagesRes.status === "fulfilled" && packagesRes.value.ok) {
-      const packages = await packagesRes.value.json();
+    if (packagesRes.status === "fulfilled" && Array.isArray(packagesRes.value)) {
+      const packages = packagesRes.value;
       packageUrls = packages
         .filter((pkg) => pkg.slug && isAllowedSitemapPath(pkg.slug))
         .map((pkg) => ({
