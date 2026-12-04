@@ -8,6 +8,7 @@ import PopularTour from "@/components/PopularTour/PopularTour";
 import WhyUs from "@/components/WhyChooseUs/WhyUs";
 import PartnershipSection from "@/components/PartnershipSection/PartnershipSection";
 import AdvertisementSectionCard from "@/components/AdvertisementSection/AdvertisementSectionCard";
+import GroupTripsSeoSection from "@/components/HomeSeoSection/GroupTripsSeoSection";
 import { getPagewithSection } from "@/services/pageSection";
 import { canonicalUrl } from "@/utils/siteUrl";
 
@@ -16,13 +17,18 @@ import { canonicalUrl } from "@/utils/siteUrl";
 
 import { cache } from "react";
 
-const OLD_HOME_META_TITLE = "Tripogram Club | Group Tours & Weekend Trips from Delhi";
-const OLD_HOME_META_DESCRIPTION =
-  "Explore group tour packages from Delhi with Tripogram Club. Book Himalayan treks, weekend getaways, Char Dham Yatra and custom holidays across India today.";
+const PREVIOUS_HOME_META_TITLES = [
+  "Tripogram Club | Group Tours & Weekend Trips from Delhi",
+  "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+];
+const PREVIOUS_HOME_META_DESCRIPTIONS = [
+  "Explore group tour packages from Delhi with Tripogram Club. Book Himalayan treks, weekend getaways, Char Dham Yatra and custom holidays across India today.",
+  "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+];
 
-const HOME_META_TITLE = "Weekend Trips & Group Tours from Delhi | Tripogram Club";
+const HOME_META_TITLE = "Group Trips from Delhi & Weekend Tours Packages | Tripogram Club";
 const HOME_META_DESCRIPTION =
-  "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!";
+  "Join affordable group trips from Delhi with Tripogram Club. Explore weekend and adventure trips, countrywide tour packages for solo travellers, friends, families.";
 const HOME_CANONICAL = canonicalUrl();
 
 const HOME_SCHEMA = {
@@ -34,8 +40,7 @@ const HOME_SCHEMA = {
       name: "Tripogram Club",
       legalName: "Tripogram Club OPC Pvt Ltd",
       url: "https://tripogramclub.com/",
-      description:
-        "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+      description: HOME_META_DESCRIPTION,
       telephone: "+918287876816",
       address: {
         "@type": "PostalAddress",
@@ -73,7 +78,7 @@ const HOME_SCHEMA = {
       "@type": "WebPage",
       "@id": "https://tripogramclub.com/#webpage",
       url: "https://tripogramclub.com/",
-      name: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+      name: HOME_META_TITLE,
       isPartOf: {
         "@id": "https://tripogramclub.com/#website",
       },
@@ -109,12 +114,13 @@ export async function generateMetadata() {
   const { data } = await getHomeData();
 
   const metaTitle =
-    data?.meta_title && data.meta_title.trim() !== OLD_HOME_META_TITLE
+    data?.meta_title && !PREVIOUS_HOME_META_TITLES.includes(data.meta_title.trim())
       ? data.meta_title.trim()
       : HOME_META_TITLE;
 
   const metaDescription =
-    data?.meta_description && data.meta_description.trim() !== OLD_HOME_META_DESCRIPTION
+    data?.meta_description &&
+    !PREVIOUS_HOME_META_DESCRIPTIONS.includes(data.meta_description.trim())
       ? data.meta_description.trim()
       : HOME_META_DESCRIPTION;
 
@@ -142,6 +148,8 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const { data } = await getHomeData();
+  const groupTripsSeoSection =
+    data?.sections?.find((section) => section?.section_key === "group_trips_seo") || null;
   // console.log("data", data);
   return (
     <>
@@ -169,6 +177,7 @@ export default async function Home() {
           <PartnershipSection />
         </div>
         <TestimonialSection />
+        <GroupTripsSeoSection initialSection={groupTripsSeoSection} />
         <BlogSection />
         <WhyUs />
       </main>

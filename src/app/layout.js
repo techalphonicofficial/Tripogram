@@ -39,9 +39,9 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+  title: "Group Trips from Delhi & Weekend Tours Packages | Tripogram Club",
   description:
-    "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+    "Join affordable group trips from Delhi with Tripogram Club. Explore weekend and adventure trips, countrywide tour packages for solo travellers, friends, families.",
   authors: [{ name: "Tripogram" }],
   keywords: [
     "Travel",
@@ -54,9 +54,9 @@ export const metadata = {
 
   // 🔹 Open Graph (Facebook, LinkedIn, WhatsApp, etc.)
   openGraph: {
-    title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+    title: "Group Trips from Delhi & Weekend Tours Packages | Tripogram Club",
     description:
-      "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+      "Join affordable group trips from Delhi with Tripogram Club. Explore weekend and adventure trips, countrywide tour packages for solo travellers, friends, families.",
     url: canonicalUrl(),
     siteName: "Tripogram",
     images: [
@@ -74,9 +74,9 @@ export const metadata = {
   // 🔹 Twitter Card
   twitter: {
     card: "summary_large_image",
-    title: "Weekend Trips & Group Tours from Delhi | Tripogram Club",
+    title: "Group Trips from Delhi & Weekend Tours Packages | Tripogram Club",
     description:
-      "Book group tours & weekend trips from Delhi with Tripogram Club. Explore Spiti, Ladakh, Char Dham & more with handpicked itineraries. Join us today!",
+      "Join affordable group trips from Delhi with Tripogram Club. Explore weekend and adventure trips, countrywide tour packages for solo travellers, friends, families.",
     creator: "@yourtwitterhandle",
     images: ["/tripogramLogo.png"],
   },
