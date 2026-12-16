@@ -9,6 +9,13 @@ import {
   faChevronUp,
 } from "@fortawesome/free-solid-svg-icons";
 import { getPagewithSection } from "@/services/pageSection";
+import FaqAccordionList from "./FaqAccordionList";
+import {
+  normalizeRichHtml,
+  parseSeoSectionData,
+  smoothScrollToTarget,
+  toRelativeHref,
+} from "./seoSectionUtils";
 import "./GroupTripsSeoSection.css";
 
 const DEFAULT_SEO_DATA = {
@@ -146,68 +153,20 @@ const DEFAULT_SEO_DATA = {
   ],
 };
 
-function toRelativeHref(url, fallback = "/trips/upcoming-trips/all/") {
-  if (!url || typeof url !== "string") return fallback;
-  const trimmed = url.trim();
-  if (!trimmed) return fallback;
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.hostname.includes("tripogramclub.com") ||
-      parsed.hostname.includes("tripogram.com")
-    ) {
-      return `${parsed.pathname}${parsed.search}${parsed.hash}` || "/";
-    }
-    return trimmed;
-  } catch {
-    return trimmed;
-  }
-}
-
-function normalizeRichHtml(html) {
-  if (!html || typeof html !== "string") return "";
-  return html.replace(
-    /href=(["'])https?:\/\/(?:www\.)?tripogram(?:club)?\.com([^"']*)\1/gi,
-    (_, quote, path) => `href=${quote}${path || "/"}${quote}`
-  );
-}
-
-function parseSeoSectionData(sectionRecord) {
-  if (!sectionRecord) return DEFAULT_SEO_DATA;
-
-  let blocks = sectionRecord.section;
-  if (typeof blocks === "string") {
-    try {
-      blocks = JSON.parse(blocks);
-    } catch {
-      return DEFAULT_SEO_DATA;
-    }
-  }
-
-  if (!Array.isArray(blocks) || blocks.length === 0) {
-    return DEFAULT_SEO_DATA;
-  }
-
-  const seoBlock = blocks.find((item) => item?.type === "seo_section")?.data;
-  if (!seoBlock || typeof seoBlock !== "object") {
-    return DEFAULT_SEO_DATA;
-  }
-
-  return {
-    ...DEFAULT_SEO_DATA,
-    ...seoBlock,
-    content_blocks: Array.isArray(seoBlock.content_blocks)
-      ? seoBlock.content_blocks
-      : DEFAULT_SEO_DATA.content_blocks,
-    faqs: Array.isArray(seoBlock.faqs) ? seoBlock.faqs : DEFAULT_SEO_DATA.faqs,
-  };
-}
-
-export default function GroupTripsSeoSection({ initialSection = null }) {
+export default function GroupTripsSeoSection({
+  initialSection = null,
+  pageId = 1,
+  sectionKey = "group_trips_seo",
+  defaultData = DEFAULT_SEO_DATA,
+  sectionId = "group-trips-from-delhi",
+  showInlineFaqs = true,
+  compactOverviewLines = false,
+  extraClassName = "",
+}) {
   const [sectionRecord, setSectionRecord] = useState(initialSection);
   const [phase, setPhase] = useState("closed"); // "closed" | "opening" | "open" | "closing"
   const [settled, setSettled] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   useEffect(() => {
     if (initialSection) {
@@ -217,7 +176,7 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
 
   useEffect(() => {
     let active = true;
-    getPagewithSection(1, "group_trips_seo")
+    getPagewithSection(pageId, sectionKey)
       .then((res) => {
         if (active && res) {
           setSectionRecord(res);
@@ -228,11 +187,11 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pageId, sectionKey]);
 
   const seoData = useMemo(
-    () => parseSeoSectionData(sectionRecord),
-    [sectionRecord]
+    () => parseSeoSectionData(sectionRecord, defaultData),
+    [sectionRecord, defaultData]
   );
 
   const handleFaqToggle = (index) => {
@@ -478,13 +437,16 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
     seoData.banner_heading ||
     seoData.banner_description ||
     seoData.banner_button_label;
+  const ctaHref = toRelativeHref(seoData.cta_button_link);
+  const bannerHref = toRelativeHref(seoData.banner_button_link);
+  const drawerId = `${sectionId}-full-content`;
 
   return (
     <section
       ref={sectionRef}
-      className="home-seo-section"
-      id="group-trips-from-delhi"
-      aria-labelledby="group-trips-from-delhi-heading"
+      className={`home-seo-section ${extraClassName}`.trim()}
+      id={sectionId}
+      aria-labelledby={`${sectionId}-heading`}
     >
       <div className="container">
         <div
@@ -499,12 +461,18 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
             </span>
           ) : null}
 
-          <h2 id="group-trips-from-delhi-heading" className="home-seo-title">
+          <h2 id={`${sectionId}-heading`} className="home-seo-title">
             {seoData.title}
           </h2>
 
           {seoData.overview ? (
-            <p className="home-seo-overview">{seoData.overview}</p>
+            <p
+              className={`home-seo-overview ${
+                compactOverviewLines && !expanded ? "is-clamped" : ""
+              }`}
+            >
+              {seoData.overview}
+            </p>
           ) : null}
 
           {seoData.cta_tagline ? (
@@ -513,18 +481,30 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
 
           <div className="home-seo-actions">
             {seoData.cta_button_label ? (
-              <Link
-                href={toRelativeHref(seoData.cta_button_link)}
-                className="home-seo-cta-btn"
-              >
-                {seoData.cta_button_label} <FontAwesomeIcon icon={faArrowRight} />
-              </Link>
+              ctaHref.startsWith("#") ? (
+                <a
+                  href={ctaHref}
+                  className="home-seo-cta-btn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    smoothScrollToTarget(ctaHref);
+                  }}
+                >
+                  {seoData.cta_button_label}{" "}
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </a>
+              ) : (
+                <Link href={ctaHref} className="home-seo-cta-btn">
+                  {seoData.cta_button_label}{" "}
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </Link>
+              )
             ) : null}
             <button
               type="button"
               className="home-seo-toggle-btn"
               aria-expanded={expanded}
-              aria-controls="home-seo-full-content"
+              aria-controls={drawerId}
               onClick={handleToggle}
             >
               <span>{expanded ? readLessLabel : readMoreLabel}</span>
@@ -539,7 +519,7 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
 
           <div
             ref={collapseRef}
-            id="home-seo-full-content"
+            id={drawerId}
             className={`home-seo-collapse ${expanded ? "is-expanded" : ""} ${
               phase === "opening" ? "is-opening" : ""
             } ${phase === "closing" ? "is-closing" : ""}`}
@@ -574,77 +554,51 @@ export default function GroupTripsSeoSection({ initialSection = null }) {
                       </h3>
                     ) : null}
                     {seoData.banner_description ? (
-                      <p>{seoData.banner_description}</p>
+                      seoData.banner_description.includes("<") ? (
+                        <p
+                          dangerouslySetInnerHTML={{
+                            __html: normalizeRichHtml(seoData.banner_description),
+                          }}
+                        />
+                      ) : (
+                        <p>{seoData.banner_description}</p>
+                      )
                     ) : null}
                     {seoData.banner_button_label ? (
-                      <Link
-                        href={toRelativeHref(seoData.banner_button_link)}
-                        className="home-seo-cta-btn"
-                      >
-                        {seoData.banner_button_label}{" "}
-                        <FontAwesomeIcon icon={faArrowRight} />
-                      </Link>
+                      bannerHref.startsWith("#") ? (
+                        <a
+                          href={bannerHref}
+                          className="home-seo-cta-btn"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            smoothScrollToTarget(bannerHref);
+                          }}
+                        >
+                          {seoData.banner_button_label}{" "}
+                          <FontAwesomeIcon icon={faArrowRight} />
+                        </a>
+                      ) : (
+                        <Link href={bannerHref} className="home-seo-cta-btn">
+                          {seoData.banner_button_label}{" "}
+                          <FontAwesomeIcon icon={faArrowRight} />
+                        </Link>
+                      )
                     ) : null}
                   </div>
                 ) : null}
 
-                {faqs.length > 0 ? (
+                {showInlineFaqs && faqs.length > 0 ? (
                   <div className="home-seo-block">
                     <h3 className="home-seo-subheading">
                       {seoData.faq_heading || "Frequently Asked Questions"}
                     </h3>
-                    <div className="home-seo-faq-grid">
-                      {faqs.map((faq, idx) => {
-                        const questionText = faq?.question || faq?.q || "";
-                        const answerText = faq?.answer || faq?.a || "";
-                        const isFaqOpen = openFaqIndex === idx;
-                        const answerId = `home-seo-faq-answer-${idx}`;
-                        return (
-                          <div
-                            className={`home-seo-faq-item ${
-                              isFaqOpen ? "is-open" : ""
-                            }`}
-                            key={`${idx}-${questionText}`}
-                          >
-                            <h4 className="home-seo-faq-heading">
-                              <button
-                                type="button"
-                                className="home-seo-faq-trigger"
-                                aria-expanded={isFaqOpen}
-                                aria-controls={answerId}
-                                onClick={() => handleFaqToggle(idx)}
-                              >
-                                <span className="home-seo-faq-question">
-                                  {questionText}
-                                </span>
-                                <span className="home-seo-faq-pill">
-                                  <span>
-                                    {isFaqOpen ? readLessLabel : readMoreLabel}
-                                  </span>
-                                  <FontAwesomeIcon
-                                    icon={faChevronDown}
-                                    className={`home-seo-faq-chevron ${
-                                      isFaqOpen ? "is-rotated" : ""
-                                    }`}
-                                  />
-                                </span>
-                              </button>
-                            </h4>
-                            <div
-                              id={answerId}
-                              className={`home-seo-faq-answer ${
-                                isFaqOpen ? "is-open" : ""
-                              }`}
-                              aria-hidden={!isFaqOpen}
-                            >
-                              <div className="home-seo-faq-answer-inner">
-                                <p>{answerText}</p>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <FaqAccordionList
+                      faqs={faqs}
+                      openFaqIndex={openFaqIndex}
+                      onToggle={handleFaqToggle}
+                      idPrefix="home-seo-faq"
+                      headingLevel="h4"
+                    />
                   </div>
                 ) : null}
 

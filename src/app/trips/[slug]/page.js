@@ -1,6 +1,5 @@
-import TourCard from "@/components/PopularTour/TourCard";
 import AvailableTrips from "@/components/TripDetail/AvailableTrips";
-import Faq from "@/components/TripDetail/Faq";
+import SeoFaqSection from "@/components/HomeSeoSection/SeoFaqSection";
 import TripContent from "@/components/Trips/TripContent";
 import { getFaqSchema, getPageFaqs } from "@/data/pageFaqData";
 import { singleTrips, tripsWithPackagecount } from "@/services/tripsApi";
@@ -14,14 +13,43 @@ export const revalidate = 0;
 export const dynamicParams = true;
 
 const fallbackTripSlugs = [
+  "weekend-trips",
   "weekend-trips-from-delhi",
   "spiti-valley",
   "backpacking-trips",
+  "himalayan-trekking-trips",
   "treks-trails",
   "Best-char-dham-Packages",
   "xmas-new-year-trips-from-delhi",
   "holi-special-trip-from-delhi",
 ];
+
+const TRIP_PAGE_CONFIG = {
+  "weekend-trips": {
+    ctaLabel: "Check Weekend Trip Dates",
+    bottomCtaHeading: "Book Your Weekend Escape",
+    bottomCtaDescription:
+      "Pick a weekend departure below, compare dates and room-sharing options, and reserve your seat online in minutes.",
+    bottomCtaLabel: "Check Weekend Trip Dates",
+    faqHeading: "Weekend Trips from Delhi – Frequently Asked Questions",
+  },
+  "backpacking-trips": {
+    ctaLabel: "Explore Backpacking Trips",
+    bottomCtaHeading: "View Upcoming Backpacking Batches",
+    bottomCtaDescription:
+      "Compare live route dates, shared stays, and itineraries across our backpacking departures below, or reach out to customise your route.",
+    bottomCtaLabel: "View Upcoming Backpacking Batches",
+    faqHeading: "Backpacking Trips in India – Frequently Asked Questions",
+  },
+  "himalayan-trekking-trips": {
+    ctaLabel: "Explore Trekking Trips",
+    bottomCtaHeading: "Check Trek Dates and Book Your Seat",
+    bottomCtaDescription:
+      "Compare beginner and moderate Himalayan trails below, check departure dates, and reserve your trek seat online with Tripogram Club.",
+    bottomCtaLabel: "Check Trek Dates and Book Your Seat",
+    faqHeading: "Himalayan Trekking Trips – Frequently Asked Questions",
+  },
+};
 
 const getTrips = async (slug) => {
   return await singleTrips(slug);
@@ -73,7 +101,7 @@ export async function generateMetadata({ params }) {
 export default async function Trips({ params }) {
   const { slug } = await params;
   const trips = await getTrips(slug);
-  const fetchedPackages = await allPackage(slug, 1);
+  const fetchedPackages = await allPackage(slug);
   const packagesList = Array.isArray(fetchedPackages)
     ? fetchedPackages
     : Array.isArray(fetchedPackages?.data)
@@ -84,6 +112,13 @@ export default async function Trips({ params }) {
   const faqs = getPageFaqs("trip", slug, trips.trip.faq);
   const fallbackFaqSchema = getFaqSchema(faqs);
   const pageSchema = trips.trip.meta_schema || fallbackFaqSchema;
+  const pageConfig = TRIP_PAGE_CONFIG[slug] || {
+    ctaLabel: "Explore Available Trips",
+    bottomCtaHeading: "",
+    bottomCtaDescription: "",
+    bottomCtaLabel: "",
+    faqHeading: "Frequently Asked Questions",
+  };
 
   return (
     <>
@@ -122,7 +157,15 @@ export default async function Trips({ params }) {
       </div>
 
       {/* About Trip with toggle */}
-      <TripContent content={trips.trip.content} />
+      <TripContent
+        content={trips.trip.content}
+        ctaLabel={pageConfig.ctaLabel}
+        ctaHref="#service-sec"
+        bottomCtaHeading={pageConfig.bottomCtaHeading}
+        bottomCtaDescription={pageConfig.bottomCtaDescription}
+        bottomCtaLabel={pageConfig.bottomCtaLabel}
+        sectionId={`trip-${slug}-overview`}
+      />
 
       {/* Trips Section */}
       {packagesList.length > 0 && (
@@ -139,7 +182,14 @@ export default async function Trips({ params }) {
         </section>
       )}
 
-      {faqs.length > 0 && <Faq faqs={faqs} />}
+      {faqs.length > 0 && (
+        <SeoFaqSection
+          faqsProp={faqs}
+          faqHeading={pageConfig.faqHeading}
+          sectionId={`trip-${slug}-faqs`}
+          emitSchema={false}
+        />
+      )}
     </>
   );
 }
