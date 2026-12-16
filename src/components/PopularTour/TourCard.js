@@ -197,19 +197,33 @@ export default function TourCard({ data, onRequestCallback }) {
           </Link>
         </h4>
       </div>
-      <div className="tour-action px-3 gap-3 mb-3">
+      <div
+        className={`tour-action mb-3 ${
+          shouldShowBookNow ? "tour-action--dual" : "tour-action--single"
+        }`}
+      >
         <Link
           href="tel:8287828267"
-          className="th-btn style4 w-auto d-flex align-items-center justify-content-center"
-          style={{ padding: '6px 14px', fontSize: '13px' }}
+          className="th-btn style4 tour-action-phone"
+          aria-label="Call Tripogram Club"
         >
           <FontAwesomeIcon icon={faPhone} />
         </Link>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onRequestCallback(); }} className="th-btn style4 th-icon w-100" style={{ padding: '6px 14px', fontSize: '13px' }}>
-          Request CallBack
+        <Link
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            onRequestCallback();
+          }}
+          className="th-btn style4 th-icon tour-action-btn"
+        >
+          Request Callback
         </Link>
         {shouldShowBookNow && (
-          <Link href={checkoutHref} className="th-btn style4 th-icon w-100" style={{ padding: '6px 14px', fontSize: '13px' }}>
+          <Link
+            href={checkoutHref}
+            className="th-btn style4 th-icon tour-action-btn tour-action-book"
+          >
             Book Now
           </Link>
         )}
