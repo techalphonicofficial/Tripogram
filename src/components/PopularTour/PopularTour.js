@@ -32,6 +32,20 @@ const SEASONS = [
   { id: "Winter", name: "Winter", months: "Dec - Feb", icon: faSnowflake, color: "#3b82f6", monthsArray: [11, 0, 1] },
 ];
 
+function sanitizeBrandCopy(text = "") {
+  if (typeof text !== "string") return "";
+  return text.replace(/Enlivetrips/gi, "Tripogram Club").trim();
+}
+
+function hasValidPopularSection(pageData) {
+  if (!Array.isArray(pageData?.section)) return false;
+  const title = pageData.section?.[1]?.data?.Text;
+  const description = pageData.section?.[2]?.data?.content;
+  return Boolean(
+    (typeof title === "string" && title.trim()) ||
+      (typeof description === "string" && description.trim())
+  );
+}
 function getCurrentSeason() {
   const currentMonth = new Date().getMonth();
   const season = SEASONS.find(s => s.monthsArray.includes(currentMonth));
@@ -102,23 +116,50 @@ export default function PopularTour() {
     setIsLoading(true);
 
     Promise.allSettled([
-      getMostPopularContent(),
       getPagewithSection(1, "popular_tour"),
+      getMostPopularContent(),
       trendingPackage(activeSeason),
-    ]).then(async ([contentResult, pageResult, packageResult]) => {
+    ]).then(async ([pageResult, contentResult, packageResult]) => {
       if (cancelled) return;
-      if (contentResult.status === "fulfilled" && contentResult.value?.title) {
+      if (
+        pageResult.status === "fulfilled" &&
+        hasValidPopularSection(pageResult.value)
+      ) {
+        const sections = pageResult.value.section;
+        setMainpage({
+          ...pageResult.value,
+          section: [
+            sections[0] || { data: { Text: "MOST POPULAR" } },
+            {
+              ...sections[1],
+              data: {
+                ...(sections[1]?.data || {}),
+                Text: sanitizeBrandCopy(sections[1]?.data?.Text || ""),
+              },
+            },
+            {
+              ...sections[2],
+              data: {
+                ...(sections[2]?.data || {}),
+                content: sanitizeBrandCopy(sections[2]?.data?.content || ""),
+              },
+            },
+          ],
+        });
+      } else if (
+        contentResult.status === "fulfilled" &&
+        (contentResult.value?.title || contentResult.value?.description)
+      ) {
         setMainpage({
           section: [
             { data: { Text: "MOST POPULAR" } },
-            { data: { Text: contentResult.value.title } },
-            { data: { content: contentResult.value.description } },
+            { data: { Text: sanitizeBrandCopy(contentResult.value.title || "Most Popular Tour") } },
+            { data: { content: sanitizeBrandCopy(contentResult.value.description || "") } },
           ],
         });
-      } else if (pageResult.status === "fulfilled" && pageResult.value?.section) {
-        setMainpage(pageResult.value);
       } else {
-        console.log("Failed to fetch popular tour content:", contentResult.reason || pageResult.reason);
+        setMainpage(fallbackContent);
+        console.log("Failed to fetch popular tour content:", pageResult.reason || contentResult.reason);
       }
 
       let fetchedPackages = [];
@@ -173,7 +214,7 @@ export default function PopularTour() {
           <div className="row align-items-center g-4">
 
             {/* LEFT SIDE: Intro & Season Selector */}
-            <div className="col-lg-3 col-md-12 pe-lg-4 d-flex flex-column justify-content-center">
+            <div className="col-lg-3 col-md-12 pe-lg-4 d-flex flex-column justify-content-center seasonal-popular-left">
 
               <div className="title-area mb-3 mb-lg-4 text-lg-start text-center">
                 {mainpage?.section?.[1]?.data?.Text && (
@@ -205,14 +246,15 @@ export default function PopularTour() {
                     </div>
                   </div>
                 </div>
-                <div className="d-flex justify-content-between gap-2">
+                <div className="season-buttons-grid">
                   {SEASONS.map((season) => {
                     const isActive = activeSeason === season.id;
                     return (
                       <button
                         key={season.id}
+                        type="button"
                         onClick={() => setActiveSeason(season.id)}
-                        className={`season-btn flex-fill d-flex flex-column align-items-center justify-content-center p-1 p-lg-2 rounded-3 border transition-all ${isActive ? 'active shadow-sm' : 'bg-light border-light text-muted'}`}
+                        className={`season-btn d-flex flex-column align-items-center justify-content-center p-1 p-lg-2 rounded-3 border transition-all ${isActive ? 'active shadow-sm' : 'bg-light border-light text-muted'}`}
                         style={{
                           borderColor: isActive ? season.color : 'transparent',
                           backgroundColor: isActive ? '#fff' : '',
@@ -223,8 +265,8 @@ export default function PopularTour() {
                           className={`mb-1 fs-5 ${isActive ? '' : 'text-muted'}`}
                           style={{ color: isActive ? season.color : '' }}
                         />
-                        <span className={`fw-bold ${isActive ? 'text-dark' : ''}`} style={{ fontSize: '12px' }}>{season.name}</span>
-                        <span style={{ fontSize: '10px' }}>{season.months}</span>
+                        <span className={`fw-bold text-nowrap ${isActive ? 'text-dark' : ''}`} style={{ fontSize: '12px' }}>{season.name}</span>
+                        <span className="text-nowrap" style={{ fontSize: '10px' }}>{season.months}</span>
                       </button>
                     )
                   })}
@@ -248,7 +290,7 @@ export default function PopularTour() {
             </div>
 
             {/* RIGHT SIDE: Carousel */}
-            <div className="col-lg-9 col-md-12 ps-lg-4">
+            <div className="col-lg-9 col-md-12 ps-lg-4 seasonal-popular-right">
 
               <div className="slider-area tour-slider seasonal-swiper-wrapper position-relative">
 
